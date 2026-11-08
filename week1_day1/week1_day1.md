@@ -3,6 +3,8 @@
 > **一天一个文件**：`week1_day1.md` … `week1_day7.md`。当天所有输出都进这一个文件，不再单独建 `NOTES.md` / `agent-map.md`。
 > 本文是**产物**，不是读书笔记 —— 原文不复述，只放：判据 · 我的落点 · 我改掉的错 · 可自测的题。
 > 原文：<https://www.anthropic.com/research/building-effective-agents>
+> 原文：<https://api-docs.deepseek.com/zh-cn/api/create-chat-completion>
+> 原文：<https://api-docs.deepseek.com/zh-cn/guides/tool_calls>
 
 ---
 
@@ -19,18 +21,12 @@
 | A5 | 错题本 | 3 条改掉的错误认知 | — | ✅ |
 | A6 | 闭卷自测 | 10 题（答案折叠） | 口头门 3 | ✅ |
 | A7 | 待验证 | 5 条 checkbox，W4/W11 销账 | — | ✅ |
-| A8 | **复现区** | 你自己产出 A2 / A3 / A5 的内容 | 自加 | ⬜ |
-| **B** | **KP1 · 消息协议 I** | 矩阵 + 初答 | 2:00–3:30 | ⬜ |
-| B1 | 模型清单 | 能力（`/models`）+ 价格（定价页）+ 我的判断 | 开工准备 | ⬜ |
-| B2 | role × 字段矩阵 | **4 行 3 列** | 2:00–3:10 | ⬜ |
-| B3 | 三份文档差异 | 3 行 | 2:00–3:10 | ⬜ |
-| B4 | KP1 三个问题的初答 | 三句话（**允许错，D2 推翻**） | 3:10–3:30 | ⬜ |
-| B5 | BLOCKERS | 卡点表 | 全天 | ⬜ |
-| **C** | 今日复盘 | 3 条 | 最后 10 min | ⬜ |
-
-> 计划里提到 `NOTES.md` 的 10 处，一律理解为「**当天文件的 B 部分**」；周日验收时从 day1–day5 的 B 部分汇总，**不提前建空文件**。
-> 除非哪天确实需要并排查（比如 D4 要同时看 `finish_reason` 表和报错原文），那时再做一次 5 分钟的抽取。
-
+| **B** | **KP1 · 消息协议 I** | 矩阵 + 初答 | 2:00–3:30 | ✅ |
+| B1 | 模型清单 | 能力（`/models`）+ 价格（定价页）+ 我的判断 | 开工准备 | ✅ |
+| B2 | role × 字段矩阵 | **4 行 3 列** | 2:00–3:10 |✅ |
+| B3 | Tool Calls | 3 行 | 2:00–3:10 | ✅ |
+| B4 | KP1 三个问题的初答 | 三句话（**允许错，D2 推翻**） | 3:10–3:30 | ✅ |
+| **C** | 今日复盘 | 3 条 | 最后 10 min | ✅ |
 ---
 
 # Part A · KP0 agent 系统地图 ✅
@@ -183,52 +179,7 @@ parallelization 是「代码并发多次 LLM 调用」—— 并发是**代码**
 
 ---
 
-## A8 · 复现区（Part A 的内容，你自己产出一次）
 
-> A0–A7 是我写的，你读了一遍 —— **读一遍不等于会**。这一节是留白，填完才算你真的产出过 Part A。
-> 规则：**先合上 A0–A7 和原文再填**，填完再回去对。对不上是好事，那就是你的真实差距。
-
-### A8.1 凭记忆复现 A2 表（只填「信号」和「坑」两列）
-
-| 模式 | 我看到什么信号才用它 | 主要坑 |
-|---|---|---|
-| Prompt chaining |  |  |
-| Routing |  |  |
-| Parallelization |  |  |
-| Orchestrator-workers |  |  |
-| Evaluator-optimizer |  |  |
-
-> 判据：某一格要回去翻 A2 才能写出来，说明这个模式你只是「见过」，没拿到。
-
-### A8.2 自己造 3 个场景（这题考 A3，不考 A2）
-
-写 3 个**你自己项目里的**场景（不许用原文例子），各标一个模式，并写一句「为什么不是最像的那个」。
-
-| 我的场景 | 我选 | 为什么不是最像的那个 |
-|---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-
-> 硬要求：3 个里必须有 1 个是 **orchestrator vs parallelization** 的辨析 —— 那是你原来最糊的地方。
-
-### A8.3 写你自己的第 4 条错题
-
-A5 那 3 条是这次对话里你真实踩出来的。再补 1 条 —— 必须是你自己的，不许抄原文、不许抄 A5。
-
-> 我原来以为：
-> 实际是：
-> 为什么会错：
-
-### A8.4 费曼测试（限 100 字，**不许用「拆解」这个词**）
-
-向一个没读过这篇文章的人解释：routing 和 orchestrator-workers 的区别是什么。
-
-> 我的解释（≤100 字）：
-
-> 判据：如果你还想用「拆解」来解释 routing，说明 A5 第 1 条你只是记住了，没真改过来。
-
----
 
 # Part B · KP1 消息协议 I ⬜
 
@@ -257,10 +208,10 @@ A5 那 3 条是这次对话里你真实踩出来的。再补 1 条 —— 必须
 地址见计划第 115 行：`api-docs.deepseek.com/zh-cn/quick_start/pricing`
 以高峰期调用为主：
 
-| 模型 id | 输入（缓存未命中） | 输入（缓存命中） | 输出 | 币种 | 抄录日期 |
+| 模型 id | 输入（缓存未命中） | 输入（缓存命中） | 输出 | 币种 / 单位 | 抄录日期 |
 |---|---|---|---|---|---|
-| `deepseek-flash` |2| 0.4|8|RMB| 2026-11-04|
-| `deepseek-v4-pro` |9|0.3|27|RMB|2026-11-04|
+| `deepseek-flash` | 2 | 0.04 | 8 | RMB / 百万 token | 2026-11-04 |
+| `deepseek-v4-pro` | 9 | 0.3 | 27 | RMB / 百万 token | 2026-11-04 |
 
 > 三个坑：
 > 1. **输入价必须分两列**。缓存命中/未命中不是一个价，差好几倍。只抄一个数，D5 的成本公式会系统性偏高。
@@ -300,91 +251,109 @@ flash 是 `["text","image"]`，pro 只有 `["text"]`。
 | 我要做的事 | 需要上面哪条能力 | 该选哪个模型 |
 | --- | --- | --- |
 | 请求大模型时将图片作为附件上传 | 处理图片 | deepseek-flash |
-| 在agent循环中新增tool工具 | 模型tool列表需要更新 | deepseek-flash |
-|agent引入新的任务约束|系统提示词改变| deepseek-flash |
+| 在 agent 循环中新增 tool 工具 | 模型 tool 列表需要更新 | deepseek-flash |
+| agent 引入新的任务约束 | 系统提示词改变 | deepseek-flash |
+| 单轮长文档分析 / 高难推理；工具集与 system 固定、不吃图 | 需要更强推理，且不触发上述三条限制 | deepseek-v4-pro |
+
+> 前三条全落在 flash 上，说明 pro 的适用面很窄：**只有「不中途改 system、不中途加工具、不吃图」时才能用 pro**。第四行是为了让这张表有区分度——三行同答案，说明取舍还没做完。
 
 **判据**：三条约束里，至少两条会直接改变你 W3 / W5 的架构。一条都看不出 = 表填了，但没读懂。
 
 
 ---
 
-## B2 · role × 字段矩阵（4 行 3 列）
+## B2 · role × 字段矩阵
 
-行 = 4 个 role，列 = KP1 真正会踩坑的 3 个字段。`system` 那行是示例，其余三行自己填。
+> 口径：只记**请求侧**（我发出去的 `messages`）。响应侧见 B2.3。
+> 重要度沿用计划的 P0/P1/P2：P0 = 写错就跑不通；P1 = 能调试；P2 = 查一下即可。
 
-**填法（三步，别跳）**
+### B2.1 字段表
 
-1. **先猜**：30 秒，凭印象把三行填满 —— 一定会错几格，错了才好
-2. **再查**：打开文档逐格核对，**改过的格子标 `~`**。改了几格比填对几格更值钱，那是你的真实盲点
-3. **回答下面 4 个问题**：答不上来，说明矩阵里有格子是抄来的，不是想通的
+| role | `content` | `tool_calls` | `tool_call_id` | 出处 | 重要度 |
+|---|---|---|---|---|---|
+| `system` | 必填，string | 无此字段 | 无此字段 | API 文档 · System message 分支 | P2 |
+| `user` | 必填；string 或 block[]（`text` / `image_url` / `file`）。**图片仅限此 role** | 无此字段 | 无此字段 | API 文档 · User message 分支；图像理解指南：「图片仅支持出现在 `user` 消息中，`system` 或 `assistant` 携带图片会返回 400」 | P0 |
+| `assistant` | 必填，可为 `null` 或 `""`（实测 DeepSeek 带 `tool_calls` 时返回 `""`） | 可选；`object[]`，元素含 `id` / `type` / `function.name` / `function.arguments`（**字符串**） | 无此字段，用 `tool_calls[].id` 回填给 `tool` 消息 | 响应 schema；Tool Calls 指南样例；实测 2026-11-08 | P0 |
+| `tool` | 必填，string | 无此字段 | 必填，string，等于 `tool_calls[].id` | API 文档 · Tool message 分支；Tool Calls 指南示例 | P0 |
 
-| role | `content` | `tool_calls` | `tool_call_id` |
+> **assistant 消息由谁产生**：内容只能由模型生成。客户端不能凭空造一条「模型没发过」的 `tool_calls` 插进历史中间 —— Chat Completions 不支持（Tool Calls 指南），Anthropic / Responses 支持。
+> 但**回传时必须由客户端构造**：把模型返回的 message 序列化回 `messages`，这正是 `to_api()` 的职责。两件事不矛盾。
+
+### B2.2 配对规则（矩阵表达不了，但决定 `validate_sequence()` 怎么写）
+
+| # | 规则 | 依据 | 重要度 |
 |---|---|---|---|
-| `system` | 必填（字符串） | 不可用 | 不可用 |
-| `user` |必填（字符串/Object[text,image,file]）  | 不可用  | 不可用 |
-| `assistant` | 非必填（字符串） | 不可用 | 不可用 |
-| `tool` |必填（字符串）  |不可用  | 必填（字符串） |
+| R1 | `tool.tool_call_id` 必须等于某条 `assistant.tool_calls[].id` | Tool Calls 指南：`{"role":"tool","tool_call_id": tool.id, ...}` | P0 |
+| R2 | 每个 `tool_call` 必须有且只有一条对应 `tool` 消息，且紧跟该 `assistant` 之后 | 由 R1 推出；文档未明写，D2 B 段实测 | P0 |
+| R3 | `assistant.content` 带 `tool_calls` 时**原样回传**，不要归一化 | 实测 2026-11-08：`content=''`；OpenAI 常见 `null`；schema 标 `string \| null` | P0 |
 
-**4 个问题**（直接决定某些格子填什么）
+R2 的两种违反形式，就是「坏序列」的两类：
+
+- 有 `assistant(tool_calls)` 但没有 `tool` → 漏回填
+- `tool` 出现在声明的 `assistant` 之前 → 顺序错
+
+### B2.3 自测
 
 1. `assistant` 的 `content` 在什么时候可以是 `null`？
-   > 我的答案 1：
 2. 一条 `assistant` 带 2 个 `tool_calls`，后面要跟几条 `tool` 消息？
-   > 我的答案 2：
 3. `tool` 消息能不能直接跟在一个 `user` 消息后面？
-   > 我的答案 3：
-4. 三个字段里，哪一个**只在另一个字段存在时才有意义**？
-   > 我的答案 4：
+4. `tool_call_id` 依存于哪个字段？
 
----
+<details>
+<summary>答案</summary>
 
-### B2 批注（AI · 2026-11-05，逐格对过文档）
+1. 带 `tool_calls` 时。实测 DeepSeek 返回 `""`，OpenAI 常见 `null`；原样回传，不要归一化。（R3）
+2. 2 条，各带一个对应的 `tool_call_id`。（R2）
+3. 不能。它的 `tool_call_id` 会找不到来源，违反 R1。（可由 R1/R2 推出，保留是为了检验推理链）
+4. `assistant.tool_calls[].id`。（R1）
+</details>
 
-**① 对的（不用改）**
+### B2.4 文档缺陷：请求 schema 的 assistant 分支漏了 `tool_calls`
 
-- `user × content` 是整张表最好的一格：`Object[text, image_url, file]` 三种块类型全对。
-  还有一条你可能没意识到的硬约束 —— **图片只能出现在 `user` 里**，`system` / `assistant` 带图直接返回 `400`。建议补成：
-  `必填；字符串 或 块数组 [text / image_url / file]，图片仅 user 可含`
-- `tool` 行全对：`content` 必填 + `tool_call_id` 必填。
-- `assistant × tool_call_id = 不可用` 对。这格最容易跟 `assistant.tool_calls[].id` 混，你没踩。
+- **现象**：Request → `messages` → Assistant message 只列 `content` / `role` / `name` / `prefix` / `reasoning_content`。
+- **结论**：字段存在，且必须携带。
+- **最强证据**：Tool Calls 指南样例 `messages.append(message)`，其中 `message` 来自 `response.choices[0].message`，带 `tool_calls`。该示例可直接运行；若请求不支持，官方示例必返回 400。
+- **旁证**：响应 schema 列出 `message.tool_calls`；`/chat/completions` 无状态，历史须客户端拼接。
+- **验证（5 分钟）**：跑该样例，第二次请求前 `print(messages)`，确认含 `tool_calls` 且返回 200。
 
-**② 错的（只有一格，但它是整张表的中心）**
+## B3 · Tool Calls
+详见代码：week1_day1/tool_calls_test.py。
+调用具体流程：
+1、第一次请求：request body中携带tools,LLM判断是否需要调用工具。
+2、如果需要调用则返回一个finish_reason为tool_calls的对象。解包后主体为`ChatCompletionMessage`，结构如下：
+```json
+//ChatCompletionMessage
+{
+  "content" : "",
+  "role" : "assistant",
+  "tool_calls" : [ {
+    "id" : "call_00_0NG8h0FWoB2XpqSAA9127318",
+    "function" : {
+      "arguments" : "{\"location\": \"Hangzhou, Zhejiang\"}",
+      "name" : "get_weather"
+    },
+    "type" : "function",
+    "index" : 0
+  } ]
+}
+```
+3、用户根据`ChatCompletionMessage.tool_calls[]`获取需要调用工具
+4、本地代码调用工具，将拼装role tool，结构如下
+```json
+{
+"role": "tool", 
+"tool_call_id": tool.id,  //tool.id值为call_00_0NG8h0FWoB2XpqSAA9127318
+"content": "24℃"
+}
+```
+5、将`ChatCompletionMessage`，以及拼装好的role tool按顺序添加到messages中，第二次请求模型，最终返回结构
+总结：
+告诉模型有的工具-》LLM判断是否调用，如果需要调用function-》用户本地调用function，将结果返回给LLM-》LLM输出最终结论
 
-- `assistant × tool_calls = 不可用` → **错**。`assistant` 是**唯一**携带 `tool_calls` 的 role。
-  你真正发出去的那条就是它：`{role:"assistant", content:null, tool_calls:[…]}`。这格写成「不可用」，等于 `Message.tool_calls` 这个字段没有归属，`to_api()` 无处可写，W4 的 loop 建不起来。
-  → 改成：`可选；有它时 content 必须为 null 或省略，且后面必须跟等量的 tool 消息`
+> 两个字段细节（实测）：
+> - `arguments` 是 JSON **字符串**，不是对象。用之前要 `json.loads(arguments)`。这条决定 `ToolCall.arguments: str` 的字段设计，也决定 D3 分片拼接。
+> - `content` 返回 `""` 而不是 `null`。回传时原样带回去，不要归一化。
 
-**③ 缺的**
-
-- `assistant × content = 「非必填（字符串）」` 不算错，但**漏了最关键的状态**：它可以是 `null`。
-  响应 schema 写的是 `content: string | nullable | required`。要记的不是「非必填」，而是「**null + tool_calls** 这个组合」—— 那是函数的另一条主干路径。
-- 4 个问题一个没答（骨架原来没给答题位，已补）。
-- `name` 字段（system / user / assistant 都有，可选）。可以不记，但要写一句「为什么不记」。
-- `finish_reason` **不在 `message` 里**，在 `choices[0].finish_reason`。第一次写代码的人十个有八个在 `message` 里找它。
-
-**④ 二次修正清单（改完在格子里标 `~`）**
-
-- [ ] `assistant × tool_calls` 改成真值，标 `~`
-- [ ] `assistant × content` 补上 `null` 状态，标 `~`
-- [ ] `user × content` 补「图片仅 user 可含」这一句
-- [ ] 4 个问题写答案（第 4 问的答案就是 `tool_call_id ← tool_calls[].id`）
-
-
-> 如果读下来发现 3 列不够（比如要记 `reasoning_content`、多模态的 content 数组），自己加列 —— 这张表是给你用的，不是给验收看的。
-
----
-
-## B3 · 三份 API 文档的差异
-
-| 文档 | 我注意到的差异 | 影响哪段代码 |
-|---|---|---|
-| **DeepSeek**（主，40 min） |  |  |
-| **OpenAI**（对照，20 min） |  |  |
-| **Anthropic**（选读，10 min） | 例：`system` 不是 role，而是顶层参数；工具结果是 `user` 消息里的 `tool_result` content block | `messages.py` 的 `to_api()` |
-
-> 只记「**和我预期不一样**」的地方。一样的地方不用写 —— 那是默认值，写下来只会稀释重点。
-
----
 
 ## B4 · KP1 三个问题的初答（**允许错，D2 回来推翻**）
 
@@ -392,31 +361,33 @@ flash 是 `["text","image"]`，pro 只有 `["text"]`。
 
 **Q1** 一次工具调用，`messages` 里到底多了几条消息？分别是哪几条？
 
-> 我的初答：
+> 我的初答：两条。一条模型返回的将ChatCompletionMessage，一条用户自己新增的role为tool的把function结果返回给LLM
 
 **Q2** 如果我把 `tool` 消息的内容塞进一条 `user` 消息（`"Observation: 北京晴"`），会发生什么？
 
-> 我的初答：
+> 我的初答：LLM期望是tool角色返回function结果，如果把这个结果放到user角色里面，那么LLM拿不到结果了啊
 
 **Q3** `finish_reason` 有几种取值？每一种决定我的循环该继续还是该停？
 
-> 我的初答：
+> 我的初答：根据文档介绍有stop，tool_calls，length，content_filter，insufficient_system_resource，aborted。实际使用见到了stop，tool_calls
+
+| 取值 | 循环里该做什么 |
+|---|---|
+| `stop` | 结束本轮，把 `content` 返回给用户 |
+| `tool_calls` | 执行工具 → 回填 `tool` → 继续循环 |
+| `length` | 截断。不能当成功：缩输入 / 加 `max_tokens` 重试，或告知用户 |
+| `content_filter` | 停。告知用户内容被过滤 |
+| `insufficient_system_resource` | 退避重试 |
+| `aborted` | 重试，或告知用户已中断 |
+
+> 实测只见过前两种。后四种造不出来，不代表不会出现——线上日志里出现时要在 5 秒内认出。
 
 ---
-
-## B5 · BLOCKERS（卡住超过 20 分钟就记一行，别当场死磕）
-
-| 时间 | 卡在哪 | 一句话描述 | 周日查什么 |
-|---|---|---|---|
-|  |  |  |  |
-
----
-
 # Part C · 今日复盘（3 条，最后 10 分钟）
 
-1. **今天最有用的一个判据**：
-2. **还没想通的**：
-3. **明天开工先做什么**：
+1. **今天最有用的一个判据**：tool_calls代码验证
+2. **还没想通的**：流式下 arguments 怎么按 index 拼
+3. **明天开工先做什么**：按照D2要求学习
 
 ---
 
