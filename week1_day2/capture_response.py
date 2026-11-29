@@ -3,22 +3,16 @@
 原则：case 存的是「要发回去的 messages 序列」，不是原始响应体。
 """
 import json
-import os
+import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import OpenAI
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common_util.llm_client import chat
 
 BASE_DIR = Path(__file__).resolve().parent
 CASES_DIR = BASE_DIR / "cases"
 CASES_DIR.mkdir(exist_ok=True)
-
-load_dotenv(BASE_DIR.parents[1] / ".env")
-
-client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com",
-)
 
 TOOLS = [
     {
@@ -34,17 +28,6 @@ TOOLS = [
         },
     },
 ]
-
-
-def call(messages, tools=None):
-    kwargs = dict(
-        model="deepseek-flash",
-        messages=messages,
-        extra_body={"thinking": {"type": "disabled"}},
-    )
-    if tools:
-        kwargs["tools"] = tools
-    return client.chat.completions.create(**kwargs).choices[0].message
 
 
 def assistant_dict(msg):
@@ -72,12 +55,12 @@ def dump(name, data):
 
 # ---- case 1：纯文本 ----
 user = {"role": "user", "content": "Say hello."}
-reply = call([user])
+reply = chat([user])
 dump("text", [user, assistant_dict(reply)])
 
 # ---- case 2：单工具 ----
 user = {"role": "user", "content": "How's the weather in Hangzhou, Zhejiang?"}
-reply = call([user], TOOLS)
+reply = chat([user], tools=TOOLS)
 assert reply.tool_calls, "模型没调工具，重跑或换个问法"
 tc = reply.tool_calls[0]
 tool_msg = {"role": "tool", "tool_call_id": tc.id, "content": "24℃"}

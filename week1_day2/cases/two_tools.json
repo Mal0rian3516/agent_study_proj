@@ -1,0 +1,33 @@
+[
+  {
+    "role": "user",
+    "content": "How's the weather in Hangzhou, Zhejiang?"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_00_U8r38XJUbz4RKDL4Jojz9891",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou, Zhejiang\"}"
+        }
+      },
+      {
+        "id": "call_second",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou, Zhejiang\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_U8r38XJUbz4RKDL4Jojz9891",
+    "content": "24℃"
+  }
+]
