@@ -1,0 +1,15 @@
+[
+  {"role": "user", "content": "请查杭州和北京现在的天气，两个城市都要查。"},
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {"id": "call_00_IQbviE0YF3s53dTZatmB4800", "type": "function",
+       "function": {"name": "get_weather", "arguments": "{\"location\": \"Hangzhou, Zhejiang\"}"}},
+      {"id": "call_01_I6iJRZdbRIh0DdzuDcGf4430", "type": "function",
+       "function": {"name": "get_weather", "arguments": "{\"location\": \"Beijing\"}"}}
+    ]
+  },
+  {"role": "tool", "tool_call_id": "call_01_I6iJRZdbRIh0DdzuDcGf4430", "content": "-3℃ 晴"},
+  {"role": "tool", "tool_call_id": "call_00_IQbviE0YF3s53dTZatmB4800", "content": "24℃ 多云"}
+]
