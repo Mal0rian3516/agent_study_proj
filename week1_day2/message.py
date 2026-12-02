@@ -119,3 +119,19 @@ def validate_sequence(msgs: list[Message]) -> None:
 
 def trim_history(msgs: list[Message], keep_rounds: int) -> list[Message]:
     """按轮次保留，绝不切断 assistant(tool_calls) 与 tool 的配对。"""
+    # 开头的 system 永远保留
+    prefix_end = 0
+    while prefix_end < len(msgs) and msgs[prefix_end].role == "system":
+        prefix_end += 1
+    prefix = msgs[:prefix_end]
+
+    if keep_rounds <= 0:
+        return list(prefix)
+
+    # 每一轮从 user 消息开始；在 user 处下刀，天然不会拆开 assistant + tool
+    starts = [i for i in range(prefix_end, len(msgs)) if msgs[i].role == "user"]
+    if len(starts) <= keep_rounds:
+        return list(msgs)
+
+    cut = starts[-keep_rounds]
+    return list(prefix) + list(msgs[cut:])

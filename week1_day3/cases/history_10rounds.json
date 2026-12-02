@@ -1,0 +1,341 @@
+[
+  {
+    "role": "system",
+    "content": "你是天气助手。按轮次回答，每轮只回答用户问的城市。"
+  },
+  {
+    "role": "user",
+    "content": "第1轮：查杭州天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r01_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r01_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第1轮结果：杭州 24℃ 多云。"
+  },
+  {
+    "role": "user",
+    "content": "第2轮：查杭州和北京天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r02_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      },
+      {
+        "id": "call_r02_b",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Beijing\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r02_b",
+    "content": "-3℃ 晴"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r02_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第2轮结果：杭州 24℃ 多云；北京 -3℃ 晴。"
+  },
+  {
+    "role": "user",
+    "content": "第3轮：查杭州天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r03_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r03_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第3轮结果：杭州 24℃ 多云。"
+  },
+  {
+    "role": "user",
+    "content": "第4轮：查杭州和北京天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r04_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      },
+      {
+        "id": "call_r04_b",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Beijing\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r04_b",
+    "content": "-3℃ 晴"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r04_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第4轮结果：杭州 24℃ 多云；北京 -3℃ 晴。"
+  },
+  {
+    "role": "user",
+    "content": "第5轮：查杭州天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r05_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r05_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第5轮结果：杭州 24℃ 多云。"
+  },
+  {
+    "role": "user",
+    "content": "第6轮：查杭州和北京天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r06_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      },
+      {
+        "id": "call_r06_b",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Beijing\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r06_b",
+    "content": "-3℃ 晴"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r06_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第6轮结果：杭州 24℃ 多云；北京 -3℃ 晴。"
+  },
+  {
+    "role": "user",
+    "content": "第7轮：查杭州天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r07_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r07_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第7轮结果：杭州 24℃ 多云。"
+  },
+  {
+    "role": "user",
+    "content": "第8轮：查杭州和北京天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r08_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      },
+      {
+        "id": "call_r08_b",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Beijing\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r08_b",
+    "content": "-3℃ 晴"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r08_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第8轮结果：杭州 24℃ 多云；北京 -3℃ 晴。"
+  },
+  {
+    "role": "user",
+    "content": "第9轮：查杭州天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r09_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r09_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第9轮结果：杭州 24℃ 多云。"
+  },
+  {
+    "role": "user",
+    "content": "第10轮：查杭州和北京天气"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_r10_a",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Hangzhou\"}"
+        }
+      },
+      {
+        "id": "call_r10_b",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"location\": \"Beijing\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r10_b",
+    "content": "-3℃ 晴"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_r10_a",
+    "content": "24℃ 多云"
+  },
+  {
+    "role": "assistant",
+    "content": "第10轮结果：杭州 24℃ 多云；北京 -3℃ 晴。"
+  }
+]

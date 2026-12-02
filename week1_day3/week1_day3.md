@@ -58,11 +58,34 @@
 **需求**：上下文有预算（W5 展开），历史要按轮次截断。但**按条数硬切会切断 `assistant(tool_calls)` 与 `tool` 的配对**，下一次请求直接 400。
 
 **规则**（出自 Week1 计划第 288–289 行 docstring）
+```javascript
+system
+user U1
+assistant A1
+user U2
+assistant(tool_calls) C2
+tool T2a
+tool T2b
+assistant A2
+user U3
+assistant A3
+```
+
+- R1 = U1, A1
+- R2 = U2, C2, T2a, T2b, A2
+- R3 = U3, A3
+
+期望如下:
+| 列1 | 列2 |
+| --- | --- |
+| keep_rounds=0 | 只有 system（没有 system 就是 []） |
+| keep_rounds=1 | system + R3 |
+| keep_rounds=2 | system + R2 + R3 |
 
 | 规则 | 说明 |
 |---|---|
 | 按「用户回合」计数 | `keep_rounds=3` 指最近 3 轮 user 起头的对话，不是 3 条消息 |
-| 保留 `system` | 如果历史里有 system，永远不裁它 |
+| 保留 `system` | 如果历史里有 system，永远不裁它。99%的情况下系统提示词在index=0处 |
 | 绝不切断配对 | 一轮里有 `assistant(tool_calls)` + N 条 `tool`，要么全留，要么全裁 |
 
 **不变量**：`validate_sequence(trim_history(msgs, k))` 不抛——对所有 k 都成立。
