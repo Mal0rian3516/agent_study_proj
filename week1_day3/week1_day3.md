@@ -76,7 +76,7 @@ assistant A3
 - R3 = U3, A3
 
 期望如下:
-| 列1 | 列2 |
+| 期望 | 返回 |
 | --- | --- |
 | keep_rounds=0 | 只有 system（没有 system 就是 []） |
 | keep_rounds=1 | system + R3 |
