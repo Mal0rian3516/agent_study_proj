@@ -4,6 +4,10 @@
 >
 > 读完的判据：合上文档，你能在白纸上画出 `chunk → buf → line → event` 的数据流，并说出每一步为什么必须存在。
 
+> **一句话心智模型（2026-12-13 补）**
+> 字节流 → 按 `\n` 攒完整行 → 第一个 `:` 拆 field/value → **只有 `data` 追加** → 空行 `"\n".join` 后 `yield` → `[DONE]` 短路 → EOF 收尾。
+> `parse()` 不解析 JSON；JSON 在下一层。
+
 ---
 
 ## 0. 先让 chunk 现形（5 分钟）
@@ -209,6 +213,66 @@ data: hello
 3. **W12 的事件日志**：把事件流落盘、可重放，前提是你能拿到「帧」这个单位，而不是最终对象。
 
 先把这一层亲手写一次，之后再用 SDK，你就知道它帮你做了什么。
+
+### 1.8 `parse()` 只创建一次，`yield` 只是暂停
+
+这是最容易误解的一点：**`for ev in parse(chunks)` 不是「每来一批 chunk 就调用一次 parse」**。`parse(chunks)` 只在开头调用一次，返回一个生成器对象；之后每次 `next()` 都是**恢复**同一个函数，而不是重新执行。
+
+```python
+g = parse(chunks)   # 只创建生成器，函数体一行都还没执行
+ev = next(g)        # 第一次执行：跑到 yield，暂停
+ev = next(g)        # 从 yield 的下一行继续：buf、data 都还在
+```
+
+`buf` / `data` / `event` / `last_id` 是生成器的局部变量，挂在生成器帧上。`yield` 暂停时，它们和「执行到第几行」一起被保存；下次 `next()` 原样恢复。`yield` 不是 `return`——`return` 结束，`yield` 只是让出。
+
+用一个慢速 source 验证：
+
+```python
+import time
+from sse_parser import parse
+
+def source():
+    yield b'data: first\n\ndata: sec'
+    time.sleep(2)
+    yield b'ond\n\n'
+
+g = parse(source())
+print(next(g))                       # 立刻拿到 first
+print(g.gi_frame.f_locals['buf'])    # b'data: sec' —— 半个帧停在生成器里
+time.sleep(0.1)
+print(next(g))                       # 2 秒后拿到 second
+```
+
+输出：
+
+```text
+{'event': None, 'data': 'first', 'id': None}
+b'data: sec'
+{'event': None, 'data': 'second', 'id': None}
+```
+
+第一帧 yield 之后，`buf` 里还留着 `b'data: sec'`；生成器被暂停了两秒，恢复后接着拼成 `second`。**没有任何一次「重新 parse」**。
+
+反过来，如果每批 chunk 都新建一个 `parse`：
+
+```python
+for batch in [b'data: fir', b'st\n\n']:
+    print(list(parse([batch])))
+# [{'event': None, 'data': 'fir', 'id': None}]   ← EOF flush 出一个假事件
+# []                                             ← 'st' 不是 data 行，被丢掉
+```
+
+这才是「数据丢了」的真正原因。正确写法是**一个 parse 吃完整条流**：
+
+```python
+for ev in parse(resp.iter_bytes()):
+    ...
+```
+
+`resp.iter_bytes()` 是惰性的：没有数据时，`for chunk in chunks` 这行会停在网络读上；`parse` 的栈帧和 `buf` 原地不动。5 秒后新 chunk 到了，读返回，从下一行继续。
+
+> 消息队列的类比只对了一半：`iter_bytes()` 像队列的消费端，但 `parse` 不是「取一条消息调一次」的函数，而是「一次创建、长期存活、`next()` 推进」的状态机。它和 `for line in open(path)` 里的文件对象更像——文件对象记得读到哪了，parse 记得 `buf` 里剩什么。
 
 ---
 
@@ -566,6 +630,96 @@ for name, want in [("stream_raw.txt", 76),
     assert len(list(parse([raw]))) == want
 ```
 
+### 7.4 EOF：流的终点不是字符
+
+EOF = **End Of File**，直译「文件结束」。在流式响应里，它的意思是：**上游不会再给你任何字节了**。
+
+它不是某个特殊字符。没有 `\x04`、没有 `[EOF]` 标记，你也不会在 `buf` 里读到它。它是**迭代器结束**这个状态：
+
+```python
+for chunk in resp.iter_bytes():
+    ...
+# 循环退出，就是 EOF
+```
+
+Python 的迭代器用 `StopIteration` 表示「没有了」。`for` 循环会自己接住这个异常并退出，所以你看不到它：
+
+```python
+it = iter([b"a", b"b"])
+next(it)   # b'a'
+next(it)   # b'b'
+next(it)   # 抛 StopIteration —— 这就是 EOF
+```
+
+#### `[DONE]` 和 EOF 是两回事
+
+| | `data: [DONE]` | EOF |
+|---|---|---|
+| 层级 | 应用协议（OpenAI 约定） | 传输（连接/迭代器结束） |
+| 形式 | 流里的一个字节序列 | 没有字节了 |
+| 有数据吗 | 有，是哨兵值 | 没有 |
+| 谁触发 | 服务端主动写 | 服务端关闭 / 迭代器耗尽 |
+| 正常吗 | 正常结束 | 可能正常，也可能是截断 |
+| 解析器动作 | 校验后 `return` | 收尾：处理 `buf` 残余，flush `data` |
+
+一条正常流通常是这样结束的：
+
+```text
+... data: {...} \n\n
+data: [DONE] \n\n      ← 解析器在这里 return
+EOF                    ← 连接关闭；解析器已经停了，不会走到这里
+```
+
+也就是说：**`[DONE]` 先到，EOF 后到**。如果 `[DONE]` 正常出现，EOF 对解析器没有影响。
+
+EOF 真正重要的是另外两种情况：
+
+| 情况 | 流的样子 | 解析器看到什么 |
+|---|---|---|
+| 服务端直接关连接，没发 `[DONE]` | 最后一个 `data:` 行 + 空行，然后结束 | `for` 循环正常退出，`buf` 为空 |
+| 连接在帧中间断掉 | 最后一行没有 `\n`，或最后一帧没有空行 | `for` 循环退出，`buf` / `data` 里有残余 |
+| 网络硬断 / 取消 | 抛 `ReadError` / `CancelledError` | **不是 EOF**，是异常；除非你 `try/except`，否则不会走收尾代码 |
+
+这就是为什么 `parse()` 在 `for` 循环之后还有一段：
+
+```python
+# 1. buf 里可能还有最后一行（没有 \n）
+if buf:
+    line = buf.rstrip(b"\r").decode("utf-8")
+    ...
+
+# 2. data 里可能还有最后一帧（没有空行）
+if data:
+    payload = "\n".join(data)
+    if payload == "[DONE]":
+        return
+    yield {"event": event, "data": payload, "id": last_id}
+```
+
+#### 规范说丢弃，本项目说 flush
+
+WHATWG 规范：EOF 时「any pending data must be discarded」，即没等到空行的帧丢掉。
+本项目的约定：尽量 flush，已经收到的 `data` 吐出去。
+
+两种都能工作，区别在**半帧**：
+
+- **discard**：静默丢帧，不会把坏数据交给下游，但你不知道少了一帧；
+- **flush**：把不完整数据交给下游，`json.loads` 可能抛错，但至少暴露了问题。
+
+对现有 fixture 两者结果相同（都在 `[DONE]` 前有完整空行）。选一个，写进 docstring，并用测试固定住。
+
+#### 怎么在测试里制造 EOF
+
+不需要特殊字节，**让 chunks 列表结束**就是 EOF：
+
+```python
+list(parse([b'data: x']))        # EOF 时 buf 里还有 "data: x"，flush 出一个事件
+list(parse([b'data: x\n']))      # 行完整但没有空行，EOF flush
+list(parse([b'data: x\n\n']))    # 正常空行派发，EOF 时什么都没剩
+```
+
+三行分别是三种 EOF 状态：**半行、整行没空行、完整帧**。
+
 ---
 
 ## 8. 为什么测试是「每个字节切一刀」
@@ -574,13 +728,15 @@ for name, want in [("stream_raw.txt", 76),
 def test_split_at_every_byte():
     # fixture 路径按你的目录结构改；现在流文件在 week1_day2/cases/
     raw = Path("cases/stream_raw.txt").read_bytes()
-    baseline = len(list(parse([raw])))
-    assert baseline == 76
+    baseline = list(parse([raw]))
+    assert len(baseline) == 76
 
     for cut in range(1, len(raw)):
-        got = len(list(parse([raw[:cut], raw[cut:]])))
-        assert got == baseline, f"cut={cut} 得到 {got}，应为 {baseline}"
+        got = list(parse([raw[:cut], raw[cut:]]))
+        assert got == baseline, f"cut={cut} 输出不一致"
 ```
+
+> **为什么比较整个列表，而不是只比 `len`：** 一个「对每个 chunk 单独 `splitlines()`」的错实现，在切点落在一行中间时仍可能产出**数量正确**的事件，但 `data` 被截断（`'{"x"'` 而不是 `'{"x":1}'`）。只比数量会放过它。B1 的不变量应该写成「输出序列完全相同」，而不是「事件数不变」。
 
 这段测试的价值：
 
@@ -593,7 +749,7 @@ def test_split_at_every_byte():
 - `buf` 没清干净 → 某些切点事件数变多/变少；
 - 只在 chunk 开头判断 `[DONE]` → 切在 `[DO|NE]` 时漏掉；
 - 按 chunk 解码 → 切在中文或 😊 中间时 `UnicodeDecodeError`；
-- 用 `splitlines()` 处理每个 chunk → 半行被丢掉；
+- 用 `splitlines()` 处理每个 chunk → 半行被丢掉，`data` 被截断（只比数量抓不到，比整个列表才抓得到）；
 - 状态在事件之间泄漏 → 某些切点事件数变化（`event` / `id` 的值要用单独用例断言，这个测试只看数量）。
 
 它**抓不到**：CRLF、多行 `data`、注释行、没有结尾空行的流、`[DONE]` 之后还有字节。这些要单独写小用例：
@@ -699,3 +855,7 @@ B5 里的代码判断的是 `delta.get("content")`，所以它测的是 **TTFT-c
 5. 跑 B5 的真实流，把 TTFT 的三个定义分开记。
 
 > 如果还有卡住的地方，把 `parse()` 跑到某个 cut 的具体输出贴出来——有了具体字节，问题通常几分钟就能定位。
+
+---
+
+> 第 13、14 节的补记与最终复盘已移到 `week1_day3.md` 的 B7、B8 节，避免两份文档重复维护。

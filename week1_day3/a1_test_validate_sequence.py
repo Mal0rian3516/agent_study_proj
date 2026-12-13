@@ -1,4 +1,4 @@
-"""D3 A1：只按 week1_day3.md 的 A1 条件验收 validate_sequence。
+"""A1：只按 week1_day3.md 的 A1 条件验收 validate_sequence。
 
 A1 要求抓的 4 类：
     1. tool.tool_call_id 找不到对应的 assistant.tool_calls
@@ -11,7 +11,7 @@ A1 的契约：
     注意：A1 没规定「第几类」必须写成 [2]，所以 [2]、第2类、类型2 都算。
 
 运行：
-    pytest week1_day3/check_sequence.py -v
+    pytest week1_day3/a1_test_validate_sequence.py -v
 """
 import json
 import re

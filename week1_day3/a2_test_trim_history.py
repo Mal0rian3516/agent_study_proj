@@ -10,7 +10,7 @@ A2 的三条规则：
     3. 一轮里的 assistant(tool_calls) + tool 要么全留，要么全裁
 
 运行：
-    pytest week1_day3/test_trim_history.py -v
+    pytest week1_day3/a2_test_trim_history.py -v
 """
 import json
 import sys
